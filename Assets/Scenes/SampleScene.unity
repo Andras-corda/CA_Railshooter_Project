@@ -461,7 +461,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7801a4f49f3a2a4ab2b9057610b17cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RailShooter.CircularArea
-  _centerPoint: {x: 0, y: 0, z: 0}
+  _center: {x: 0, y: 0}
   _radius: 10
   _color: {r: 1, g: 0, b: 0, a: 1}
 --- !u!4 &1669453829
@@ -494,7 +494,7 @@ GameObject:
   - component: {fileID: 2135334581}
   - component: {fileID: 2135334580}
   m_Layer: 0
-  m_Name: Capsule
+  m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -512,7 +512,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9cb601cbab2e5d4b894a22d862a4c03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RailShooter.PlayerController
+  _currentStats: {fileID: 11400000, guid: 3b0a88b6b799b704780e03b347240a5f, type: 2}
   _circularArea: {fileID: 1669453828}
+  _moveAction: {fileID: 0}
 --- !u!143 &2135334581
 CharacterController:
   m_ObjectHideFlags: 0

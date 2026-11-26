@@ -12,54 +12,56 @@ namespace RailShooter
     public class PlayerController : MonoBehaviour
     {
         [Header("Stats")]
-        private PlayerStats _currentStats;
+        [SerializeField] private PlayerStats _currentStats;
 
         [Header("Movement")]
-        [SerializeField] private CircularArea _circularArea; // Deplacement permis uniquement dans une zonne circulaire
-        private CharacterController _controller; // Reference direct au component du gameobjet
+        [SerializeField] private CircularArea _circularArea;
 
-        private Vector2 moveInput;
+        [Header("Input Manager")]
+        [SerializeField] private InputActionReference _moveAction;
+        private Vector2 _moveInput;
 
         void Awake()
         {
-            _controller = GetComponent<CharacterController>();
-            if(_circularArea = null)
-                throw new ArgumentException("No Circular Area");
+            if (_circularArea == null)
+                Debug.LogError("PlayerController : CircularArea == null", this);
 
+            if (_currentStats == null)
+                Debug.LogError("PlayerController : PlayerStats == null", this);
         }
 
-        void Start()
+        // Quand le script démarre
+        private void OnEnable()
         {
-        
+            _moveAction.action.Enable();
         }
 
-        public void OnMove(InputValue value)
+        // Quand le script se désactive
+        private void OnDisable()
         {
-            moveInput = value.Get<Vector2>();
+            _moveAction.action.Disable();
         }
 
-        void Update()
+        private void Update()
         {
+            _moveInput = _moveAction.action.ReadValue<Vector2>();
             MoveShipInCircle();
         }
 
         private void MoveShipInCircle()
         {
-            // position actuelle plan Y/Z
-            Vector2 currentPos = new Vector2(transform.localPosition.y, transform.localPosition.z);
+            Vector3 local = transform.localPosition; // X Y Z
+            Vector2 pos = new Vector2(local.y, local.z); // Y Z
 
-            // 2. Applique le mouvement souhaité
-            currentPos += moveInput * _currentStats.IdealSpeed * Time.deltaTime;
+            // applique le mouvement sur l'axe Y et Z
+            pos += _moveInput * _currentStats.IdealSpeed * Time.deltaTime;
 
-            // Verrouille la position à l'intérieur du rayon du cercle
+            // verrouille dans le cercle
             if (_circularArea != null)
-            {
-                currentPos = Vector2.ClampMagnitude(currentPos, _circularArea.Radius);
-            }
+                pos = _circularArea.Clamp(pos);
 
-            // position finale 
-            transform.localPosition = new Vector3(transform.localPosition.x, currentPos.x, currentPos.y); // Vector 2 => x == y & y == z
+            // x ne change pas, pos.x => Y, pos.y => Z
+            transform.localPosition = new Vector3(local.x, pos.x, pos.y);
         }
-
     }
 }
