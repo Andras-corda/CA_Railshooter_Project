@@ -131,6 +131,8 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
+  - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -256,6 +258,50 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &330585548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd7e846027517c448a4e3572ae1c4240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RailShooter.FollowCamera
+  _target: {fileID: 2135334585}
+  _reference: {fileID: 1669453829}
+  _delay: 0.25
+  _bufferCapacity: 255
+  _flightDirection: {fileID: 11400000, guid: f59454d6f7883b64d80c07faeddcb364, type: 2}
+  _distanceBehind: 10
+  _heightAbove: 2
+  _lookAtPlayer: 1
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95709a02a9a519244bb74a7ee27be163, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RailShooter.DelayedFollowCameraDebug
+  _logStatus: 1
+  _statusInterval: 1
+  _warningCooldown: 1
+  _showOnScreen: 1
+  _maxFrameTime: 0.1
+  _maxCameraSpeed: 60
+  _maxCameraTurnSpeed: 240
+  _maxTargetSpeed: 60
+  _minDistanceToTarget: 1
+  _minLookAngleFromUp: 8
+  _maxRoll: 5
+  _drawTrail: 1
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -282,7 +328,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 2
@@ -334,7 +380,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -442,6 +488,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1669453829}
   - component: {fileID: 1669453828}
+  - component: {fileID: 1669453830}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -479,6 +526,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1669453830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669453827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e01f07373a240f547a70641f52353d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RailShooter.FlightArea
+  _center: {x: 0, y: 0, z: 0}
+  _size: {x: 20, y: 20, z: 20}
+  _color: {r: 0.038690448, g: 0, b: 1, a: 1}
+  _baseScrollSpeed: 20
+  _minSpeedMultiplier: 0.5
+  _maxSpeedMultiplier: 1.5
 --- !u!1 &2135334579
 GameObject:
   m_ObjectHideFlags: 0
@@ -493,6 +558,7 @@ GameObject:
   - component: {fileID: 2135334582}
   - component: {fileID: 2135334581}
   - component: {fileID: 2135334580}
+  - component: {fileID: 2135334586}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -513,8 +579,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RailShooter.PlayerController
   _currentStats: {fileID: 11400000, guid: 3b0a88b6b799b704780e03b347240a5f, type: 2}
+  _flightDirection: {fileID: 11400000, guid: f59454d6f7883b64d80c07faeddcb364, type: 2}
   _circularArea: {fileID: 1669453828}
-  _moveAction: {fileID: 0}
+  _flightArea: {fileID: 1669453830}
+  _returnSharpness: 4
+  _returnDelay: 0.1
+  _inputDeadZone: 0.1
+  _moveAction: {fileID: 187256621940086102, guid: d40d050b47dc9934f9f1faf83e9f2174, type: 3}
+  _accelerateAction: {fileID: -6843374027325669238, guid: d40d050b47dc9934f9f1faf83e9f2174, type: 3}
+  _decelerateAction: {fileID: -7485907666684374119, guid: d40d050b47dc9934f9f1faf83e9f2174, type: 3}
+  _firePrimaryAction: {fileID: -1715225059420391277, guid: d40d050b47dc9934f9f1faf83e9f2174, type: 3}
+  _fireSecondaryAction: {fileID: 7560632370928026309, guid: d40d050b47dc9934f9f1faf83e9f2174, type: 3}
+  _bombAction: {fileID: 3420640419693474730, guid: d40d050b47dc9934f9f1faf83e9f2174, type: 3}
+  _pauseAction: {fileID: -8467166003875026002, guid: d40d050b47dc9934f9f1faf83e9f2174, type: 3}
 --- !u!143 &2135334581
 CharacterController:
   m_ObjectHideFlags: 0
@@ -635,6 +712,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2135334586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135334579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84d94fd04b55cbe408948bc3166e7c97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RailShooter.PlayerOrientationDebug
+  _flightDirection: {fileID: 11400000, guid: f59454d6f7883b64d80c07faeddcb364, type: 2}
+  _flightArea: {fileID: 1669453830}
+  _viewCamera: {fileID: 330585545}
+  _logInterval: 0.5
+  _logWhenIdle: 0
+  _rayLength: 5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
