@@ -82,7 +82,7 @@ namespace RailShooter
         }
 
         // Renvoie une valeur entre -1 et +1
-        public float GetThrottle()
+        public float GetAccelerationInput()
         {
             float accelerate = _accelerateAction.action.ReadValue<float>();
             float decelerate = _decelerateAction.action.ReadValue<float>();
