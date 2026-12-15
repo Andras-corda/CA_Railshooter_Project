@@ -29,11 +29,6 @@ namespace RailShooter
         [Header("Juice")]
         [SerializeField] private CameraJuiceSettings _juice = CameraJuiceSettings.Default;
 
-        [Header("Debug")]
-        [SerializeField] private bool _debugLogs = false;
-        [SerializeField, Min(0.1f)] private float _statusInterval = 1f;
-        [SerializeField] private bool _drawTrail = true;
-
         // Ring buffer
         private Vector3[] _samplePositions;
         private float[] _sampleTimes;

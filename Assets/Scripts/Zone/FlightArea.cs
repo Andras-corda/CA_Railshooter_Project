@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace RailShooter
@@ -9,13 +10,22 @@ namespace RailShooter
         [SerializeField] private Vector3 _size = new Vector3(100f, 16f, 9f);
         [SerializeField] private Color _color = Color.cyan;
 
+        [Header("Zones")]
+        [SerializeField] private Transform _startZone;
+        [SerializeField] private Transform _endZone;
+
         [Header("Scroll Speed")]
         [SerializeField, Min(0f)] private float _baseScrollSpeed = 20f;
         [SerializeField, Min(0f)] private float _minSpeedMultiplier = 0.5f;
         [SerializeField, Min(1f)] private float _maxSpeedMultiplier = 1.5f;
 
-        private float _currentScrollSpeed;
+        [Header("Flow force")]
+        [SerializeField, Min(0f)] private float _flowStrength = 4f;
 
+        private float _currentScrollSpeed;
+        private readonly List<Obstacle> _obstacles = new List<Obstacle>();
+
+        // Getter/Setter
         public Vector3 Center
         {
             get { return _center; }
@@ -30,11 +40,64 @@ namespace RailShooter
         {
             get { return _currentScrollSpeed; }
         }
+        public Transform StartZone
+        {
+            get { return _startZone; }
+        }
+
+        public Transform EndZone
+        {
+            get { return _endZone; }
+        }
+
+        public Vector3 GetFlowDirection()
+        {
+            return (_endZone.position - _startZone.position).normalized;
+        }
+
+        public Vector3 GetStartWorldPosition(float y, float z)
+        {
+            return _startZone.TransformPoint(new Vector3(0f, y, z));
+        }
+
+        public bool IsPastEnd(Vector3 worldPosition)
+        {
+            return Vector3.Dot(worldPosition - _endZone.position, GetFlowDirection()) > 0f;
+        }
 
         private void Awake()
         {
             _currentScrollSpeed = _baseScrollSpeed;
         }
+
+        private void FixedUpdate()
+        {
+            // vitesse de déplacement des objets dans le couloir
+            Vector3 targetVelocity = GetFlowDirection() * _currentScrollSpeed;
+
+            for (int i = _obstacles.Count - 1; i >= 0; i--)
+            {
+                Obstacle obstacle = _obstacles[i];
+
+                if (obstacle == null)
+                {
+                    _obstacles.RemoveAt(i);
+                    continue;
+                }
+
+                if (IsBehindExit(obstacle.transform.position))
+                {
+                    _obstacles.RemoveAt(i);
+                    Destroy(obstacle.gameObject);
+                    continue;
+                }
+
+                // deplacement des obstacle vers le joueur
+                Vector3 difference = targetVelocity - obstacle.Body.linearVelocity;
+                obstacle.Body.AddForce(difference * _flowStrength, ForceMode.Acceleration);
+            }
+        }
+
         private void OnValidate()
         {
             _size.x = Mathf.Max(0f, _size.x);
@@ -52,10 +115,6 @@ namespace RailShooter
                 multiplier = Mathf.Lerp(1f, _minSpeedMultiplier, -throttle);
 
             _currentScrollSpeed = _baseScrollSpeed * multiplier;
-        }
-        public Vector3 GetFlowDirection()
-        {
-            return -transform.right;
         }
         public Vector3 GetEntryWorldPosition(float y, float z)
         {
@@ -88,6 +147,26 @@ namespace RailShooter
             float exitX = _center.x - _size.x * 0.5f;
             return local.x < exitX;
         }
+
+        /// <summary>
+        /// Enregistre les obstacles dans le list
+        /// </summary>
+        /// <param name="obstacle"></param>
+        public void Register(Obstacle obstacle)
+        {
+            if (!_obstacles.Contains(obstacle))
+                _obstacles.Add(obstacle);
+        }
+
+        /// <summary>
+        /// Fait l'inverse
+        /// </summary>
+        /// <param name="obstacle"></param>
+        public void Unregister(Obstacle obstacle)
+        {
+            _obstacles.Remove(obstacle);
+        }
+
 
         private void OnDrawGizmos()
         {
