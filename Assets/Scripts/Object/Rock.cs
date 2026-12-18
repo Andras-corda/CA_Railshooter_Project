@@ -8,9 +8,9 @@ namespace RailShooter
         {
         }
 
-        protected override void OnHitPlayer(PlayerController player)
+        protected override void OnHitPlayer()
         {
-            Debug.Log("Rock : touche le joueur, dégâts => " + _damageToPlayer, this);
+            Debug.Log("Rock : touche le joueur, dÃ©gÃ¢ts => " + m_damageToPlayer, this);
         }
     }
 }

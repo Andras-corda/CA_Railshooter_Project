@@ -4,29 +4,29 @@ namespace RailShooter
 {
     public class RingBufferPosition : MonoBehaviour
     {
-        private readonly Vector3[] _positions;
-        private readonly float[] _times;
+        private readonly Vector3[] m_positions;
+        private readonly float[] m_times;
 
-        private int _head;
-        private int _count;
+        private int m_head;
+        private int m_count;
 
         public int Count
         {
-            get { return _count; }
+            get { return m_count; }
         }
         public int Capacity
         {
-            get { return _positions.Length; }
+            get { return m_positions.Length; }
         }
 
         public float OldestTime
         {
             get
             {
-                if (_count == 0)
+                if (m_count == 0)
                     return 0f;
 
-                return _times[GetIndex(0)];
+                return m_times[GetIndex(0)];
             }
         }
 
@@ -34,84 +34,84 @@ namespace RailShooter
         {
             get
             {
-                if (_count == 0)
+                if (m_count == 0)
                     return 0f;
 
-                return _times[GetIndex(_count - 1)];
+                return m_times[GetIndex(m_count - 1)];
             }
         }
 
-        // i = 0 : l'entrée la plus ancienne, i = Count - 1 : la plus récente
+        // i = 0 : l'entrÃ©e la plus ancienne, i = Count - 1 : la plus rÃ©cente
         public Vector3 GetPosition(int i)
         {
-            return _positions[GetIndex(i)];
+            return m_positions[GetIndex(i)];
         }
 
         public RingBufferPosition(int capacity)
         {
             int size = Mathf.Max(2, capacity);
-            _positions = new Vector3[size];
-            _times = new float[size];
-            _head = 0;
-            _count = 0;
+            m_positions = new Vector3[size];
+            m_times = new float[size];
+            m_head = 0;
+            m_count = 0;
         }
 
         public void Clear()
         {
-            _head = 0;
-            _count = 0;
+            m_head = 0;
+            m_count = 0;
         }
 
         public void Add(float time, Vector3 position)
         {
-            _positions[_head] = position;
-            _times[_head] = time;
+            m_positions[m_head] = position;
+            m_times[m_head] = time;
 
-            _head = (_head + 1) % _positions.Length;
+            m_head = (m_head + 1) % m_positions.Length;
 
-            if (_count < _positions.Length)
-                _count++;
+            if (m_count < m_positions.Length)
+                m_count++;
         }
         private int GetIndex(int i)
         {
             // i = 0 : oldest, i = Count - 1 : newest
-            int oldest = (_head - _count + _positions.Length) % _positions.Length;
-            return (oldest + i) % _positions.Length;
+            int oldest = (m_head - m_count + m_positions.Length) % m_positions.Length;
+            return (oldest + i) % m_positions.Length;
         }
 
         public Vector3 GetAtTime(float time)
         {
-            if (_count == 0)
+            if (m_count == 0)
                 return Vector3.zero;
 
             int oldest = GetIndex(0);
-            int newest = GetIndex(_count - 1);
+            int newest = GetIndex(m_count - 1);
 
-            if (time <= _times[oldest])
-                return _positions[oldest];
+            if (time <= m_times[oldest])
+                return m_positions[oldest];
 
-            if (time >= _times[newest])
-                return _positions[newest];
+            if (time >= m_times[newest])
+                return m_positions[newest];
 
-            // on part de la plus recente pour lire à l'envers
-            for (int i = _count - 1; i > 0; i--)
+            // on part de la plus recente pour lire Ã  l'envers
+            for (int i = m_count - 1; i > 0; i--)
             {
                 int newer = GetIndex(i);
                 int older = GetIndex(i - 1);
 
-                if (_times[older] <= time)
+                if (m_times[older] <= time)
                 {
-                    float span = _times[newer] - _times[older];
+                    float span = m_times[newer] - m_times[older];
                     float t = 0f;
 
                     if (span > 0f)
-                        t = (time - _times[older]) / span;
+                        t = (time - m_times[older]) / span;
 
-                    return Vector3.Lerp(_positions[older], _positions[newer], t);
+                    return Vector3.Lerp(m_positions[older], m_positions[newer], t);
                 }
             }
 
-            return _positions[oldest];
+            return m_positions[oldest];
         }
     }
 }

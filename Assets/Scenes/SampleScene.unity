@@ -270,15 +270,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd7e846027517c448a4e3572ae1c4240, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RailShooter.FollowCamera
-  _target: {fileID: 0}
-  _reference: {fileID: 1669453829}
-  _delay: 0.25
-  _bufferCapacity: 255
-  _flightDirection: {fileID: 11400000, guid: f59454d6f7883b64d80c07faeddcb364, type: 2}
-  _distanceBehind: 10
-  _heightAbove: 2
-  _lookAtPlayer: 1
-  _buffer: {fileID: 0}
 --- !u!114 &330585549
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -293,35 +284,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RailShooter.DelayedFollowCameraDebug
   _target: {fileID: 605305298}
   _flightArea: {fileID: 1669453829}
-  _flightDirection: {fileID: 11400000, guid: f59454d6f7883b64d80c07faeddcb364, type: 2}
-  _player: {fileID: 605305296}
-  _delay: 0.25
+  _flightDirectionScriptObj: {fileID: 11400000, guid: f59454d6f7883b64d80c07faeddcb364, type: 2}
+  _playerControllerScript: {fileID: 605305296}
+  _followDelay: 0.25
   _bufferCapacity: 256
-  _distanceBehind: 10
+  _distanceBehindTarget: 20
   _heightAbove: 2
   _lookAtPlayer: 1
   _lateralFollow: 0.6
   _rotationSharpness: 6
-  _intensity: 1
-  _fovBoostOnAccelerate: 12
-  _fovReduceOnDecelerate: 6
-  _fovSharpness: 5
-  _bombFovPunch: 10
-  _fovPunchDecay: 40
-  _maxRoll: 5
-  _rollSharpness: 6
-  _swayDistance: 0.4
-  _swaySharpness: 5
-  _maxShakeOffset: 0.35
-  _maxShakeAngle: 3
-  _shakeFrequency: 25
-  _traumaDecay: 1.5
-  _bombTrauma: 0.7
-  _secondaryTrauma: 0.2
-  _primaryFireTrauma: 0.25
-  _debugLogs: 0
-  _statusInterval: 1
-  _drawTrail: 1
+  _juice:
+    Intensity: 1
+    FovBoostOnAccelerate: 12
+    FovReduceOnDecelerate: 6
+    FovSharpness: 5
+    BombFovPunch: 10
+    FovPunchDecay: 40
+    MaxRoll: 12
+    RollSharpness: 6
+    SwayDistance: 0.4
+    SwaySharpness: 5
+    MaxShakeOffset: 0.35
+    MaxShakeAngle: 3
+    ShakeFrequency: 25
+    TraumaDecay: 1.5
+    BombShake: 0.7
+    SecondaryShake: 0.2
+    PrimaryFireShake: 0.25
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -711,9 +700,12 @@ MonoBehaviour:
   _center: {x: 0, y: 0, z: 0}
   _size: {x: 50, y: 20, z: 20}
   _color: {r: 0.038690448, g: 0, b: 1, a: 1}
+  _startZone: {fileID: 0}
+  _endZone: {fileID: 0}
   _baseScrollSpeed: 20
   _minSpeedMultiplier: 0.5
   _maxSpeedMultiplier: 1.5
+  _flowStrength: 4
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

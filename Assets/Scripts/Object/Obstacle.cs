@@ -1,59 +1,81 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace RailShooter
 {
+    /// <summary>
+    /// Classe parent de tous les obstacles.
+    /// Déplacés par FlightArea, blessent le joueur au contact (tag Player).
+    /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public abstract class Obstacle : MonoBehaviour
+    public abstract class Obstacle : MonoBehaviour, IDamageable
     {
         [Header("Attributs")]
-        [SerializeField, Min(0)] protected int _damageToPlayer = 1;
-        [SerializeField, Min(1)] protected int _maxHealth = 1;
+        [SerializeField, FormerlySerializedAs("_damageToPlayer"), Min(0)] protected int m_damageToPlayer = 1;
+        [SerializeField, FormerlySerializedAs("_maxHealth"), Min(1)] protected int m_maxHealth = 1;
+        [SerializeField, Min(0)] protected int m_scoreValue = 10;
 
-        protected int _currentHealth;
-        private FlightArea _flightArea;
-        private Rigidbody _rb;
+        protected int m_currentHealth;
+        private FlightArea m_flightArea;
+        private Rigidbody m_rb;
         public Rigidbody Body
         {
-            get { return _rb; }
+            get { return m_rb; }
         }
 
         protected virtual void Awake()
         {
-            _currentHealth = _maxHealth;
-            _rb = GetComponent<Rigidbody>();
+            m_currentHealth = m_maxHealth;
+            m_rb = GetComponent<Rigidbody>();
         }
+
+        // Appelé par le Spawner juste après l'instanciation
         public void Initialize(FlightArea flightArea)
         {
-            _flightArea = flightArea;
-            _flightArea.Register(this);
+            m_flightArea = flightArea;
+            m_flightArea.Register(this);
         }
+
         protected virtual void OnDestroy()
         {
-            if (_flightArea != null)
-                _flightArea.Unregister(this);
+            if (m_flightArea != null)
+                m_flightArea.Unregister(this);
         }
+
         public virtual void TakeDamage(int amount)
         {
-            _currentHealth -= amount;
+            // Déjà mort : évite de compter le score deux fois
+            if (m_currentHealth <= 0)
+                return;
 
-            if (_currentHealth <= 0)
+            m_currentHealth -= amount;
+
+            if (m_currentHealth <= 0)
+            {
+                ScoreCounter.AddScore(m_scoreValue);
                 Die();
+            }
         }
+
         protected virtual void Die()
         {
             Destroy(gameObject);
         }
+
         private void OnTriggerEnter(Collider other)
         {
-            PlayerController player = other.GetComponentInParent<PlayerController>();
-
-            if (player == null)
+            if (!other.CompareTag(GameTags.PLAYER))
                 return;
 
-            OnHitPlayer(player);
+            IDamageable player = other.GetComponentInParent<IDamageable>();
+
+            if (player != null)
+                player.TakeDamage(m_damageToPlayer);
+
+            OnHitPlayer();
         }
 
         // Dans les enfants
-        protected abstract void OnHitPlayer(PlayerController player);
+        protected abstract void OnHitPlayer();
     }
 }

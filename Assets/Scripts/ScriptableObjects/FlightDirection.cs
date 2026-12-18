@@ -1,8 +1,9 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace RailShooter
 {
-    public enum PlaneAxis
+    public enum EPlaneAxis
     {
         Y,
         Z
@@ -11,14 +12,14 @@ namespace RailShooter
     [CreateAssetMenu(fileName = "FlightDirection", menuName = "RailShooter/Flight Direction")]
     public class FlightDirection : ScriptableObject
     {
-        [Header("Plan de déplacement (Y, Z)")]
-        [SerializeField] private PlaneAxis _verticalAxis = PlaneAxis.Y;
-        [SerializeField] private bool _invertHorizontal = false;
-        [SerializeField] private bool _invertVertical = false;
+        [Header("Plan de dÃ©placement (Y, Z)")]
+        [SerializeField, FormerlySerializedAs("_verticalAxis")] private EPlaneAxis m_verticalAxis = EPlaneAxis.Y;
+        [SerializeField, FormerlySerializedAs("_invertHorizontal")] private bool m_invertHorizontal = false;
+        [SerializeField, FormerlySerializedAs("_invertVertical")] private bool m_invertVertical = false;
 
-        public PlaneAxis VerticalAxis
+        public EPlaneAxis VerticalAxis
         {
-            get { return _verticalAxis; }
+            get { return m_verticalAxis; }
         }
 
         /// <summary>
@@ -34,7 +35,7 @@ namespace RailShooter
         /// </summary>
         public Vector3 GetUpDirection()
         {
-            if (_verticalAxis == PlaneAxis.Y)
+            if (m_verticalAxis == EPlaneAxis.Y)
                 return Vector3.up;
 
             return Vector3.forward;
@@ -46,27 +47,27 @@ namespace RailShooter
         /// </summary>
         public Vector3 GetRightDirection()
         {
-            if (_verticalAxis == PlaneAxis.Y)
+            if (m_verticalAxis == EPlaneAxis.Y)
                 return Vector3.back;   // haut = Y, avant = X  =>  droite = -Z
 
             return Vector3.up;         // haut = Z, avant = X  =>  droite = +Y
         }
 
         /// <summary>
-        /// Convertit le stick (x = droite/gauche, y = haut/bas) en déplacement (Y, Z).
+        /// Convertit le stick (x = droite/gauche, y = haut/bas) en dÃ©placement (Y, Z).
         /// </summary>
         public Vector2 ToPlaneDelta(Vector2 input)
         {
             float horizontal = input.x;
             float vertical = input.y;
 
-            if (_invertHorizontal)
+            if (m_invertHorizontal)
                 horizontal = -horizontal;
 
-            if (_invertVertical)
+            if (m_invertVertical)
                 vertical = -vertical;
 
-            if (_verticalAxis == PlaneAxis.Y)
+            if (m_verticalAxis == EPlaneAxis.Y)
                 return new Vector2(vertical, -horizontal);   // (Y, Z)
 
             return new Vector2(horizontal, vertical);        // (Y, Z)

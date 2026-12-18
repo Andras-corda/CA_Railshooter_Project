@@ -1,14 +1,15 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace RailShooter
 {
     public class Bomb : Obstacle
     {
-        [SerializeField, Min(0f)] private float _explosionRadius = 5f;   
+        [SerializeField, FormerlySerializedAs("_explosionRadius"), Min(0f)] private float m_explosionRadius = 5f;
 
-        protected override void OnHitPlayer(PlayerController player)
+        protected override void OnHitPlayer()
         {
-            Debug.Log("Bomb : touche le joueur, dégâts => " + _damageToPlayer, this);
+            Debug.Log("Bomb : touche le joueur, dÃ©gÃ¢ts => " + m_damageToPlayer, this);
             Explode();
         }
 
